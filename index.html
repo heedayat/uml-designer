@@ -1,0 +1,334 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>UML Designer — Use Case Diagrams</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <div id="app">
+        <!-- ─── TOP TOOLBAR ─── -->
+        <header class="toolbar">
+            <div class="toolbar-left">
+                <div class="logo">
+                    <i class="fas fa-project-diagram"></i>
+                    <span>UML Designer</span>
+                </div>
+                <div class="toolbar-divider"></div>
+
+                <!-- Pointer / Pan -->
+                <div class="toolbar-group" role="radiogroup" aria-label="Pointer tools">
+                    <button class="tool-btn active" data-tool="select" title="Select (V)">
+                        <i class="fas fa-mouse-pointer"></i>
+                    </button>
+                    <button class="tool-btn" data-tool="pan" title="Pan (H)">
+                        <i class="fas fa-hand-paper"></i>
+                    </button>
+                </div>
+                <div class="toolbar-divider"></div>
+
+                <!-- Elements -->
+                <div class="toolbar-group" role="radiogroup" aria-label="Element tools">
+                    <button class="tool-btn" data-tool="actor" title="Actor (A)">
+                        <i class="fas fa-user"></i>
+                        <span class="tool-tip">Actor</span>
+                    </button>
+                    <button class="tool-btn" data-tool="usecase" title="Use Case (U)">
+                        <i class="far fa-circle"></i>
+                        <span class="tool-tip">Use Case</span>
+                    </button>
+                    <button class="tool-btn" data-tool="boundary" title="System Boundary (B)">
+                        <i class="far fa-square"></i>
+                        <span class="tool-tip">Boundary</span>
+                    </button>
+                </div>
+                <div class="toolbar-divider"></div>
+
+                <!-- Connections -->
+                <div class="toolbar-group" role="radiogroup" aria-label="Connection tools">
+                    <button class="tool-btn" data-tool="association" title="Association (L)">
+                        <i class="fas fa-minus"></i>
+                        <span class="tool-tip">Assoc</span>
+                    </button>
+                    <button class="tool-btn" data-tool="include" title="Include (I)">
+                        <i class="fas fa-long-arrow-alt-right"></i>
+                        <span class="tool-tip">Include</span>
+                    </button>
+                    <button class="tool-btn" data-tool="extend" title="Extend (E)">
+                        <i class="fas fa-long-arrow-alt-left"></i>
+                        <span class="tool-tip">Extend</span>
+                    </button>
+                    <button class="tool-btn" data-tool="inherit" title="Inherit (R)">
+                        <i class="fas fa-level-up-alt"></i>
+                        <span class="tool-tip">Inherit</span>
+                    </button>
+                </div>
+            </div>
+
+            <div class="toolbar-right">
+                <!-- Undo / Redo -->
+                <div class="toolbar-group">
+                    <button class="action-btn" id="btn-undo" title="Undo (Ctrl+Z)" disabled>
+                        <i class="fas fa-undo"></i>
+                    </button>
+                    <button class="action-btn" id="btn-redo" title="Redo (Ctrl+Y)" disabled>
+                        <i class="fas fa-redo"></i>
+                    </button>
+                </div>
+                <div class="toolbar-divider"></div>
+
+                <!-- Canvas controls -->
+                <div class="toolbar-group">
+                    <button class="action-btn" id="btn-align" title="Auto Align">
+                        <i class="fas fa-th-large"></i>
+                    </button>
+                    <button class="action-btn active" id="btn-grid" title="Toggle Grid (G)">
+                        <i class="fas fa-border-all"></i>
+                    </button>
+                    <button class="action-btn active" id="btn-snap" title="Toggle Snap (S)">
+                        <i class="fas fa-magnet"></i>
+                    </button>
+                </div>
+                <div class="toolbar-divider"></div>
+
+                <!-- Zoom -->
+                <div class="toolbar-group zoom-group">
+                    <button class="action-btn" id="btn-zoom-out" title="Zoom Out">
+                        <i class="fas fa-minus"></i>
+                    </button>
+                    <span class="zoom-label" id="zoom-label">100%</span>
+                    <button class="action-btn" id="btn-zoom-in" title="Zoom In">
+                        <i class="fas fa-plus"></i>
+                    </button>
+                    <button class="action-btn" id="btn-zoom-fit" title="Fit to View (Ctrl+0)">
+                        <i class="fas fa-expand"></i>
+                    </button>
+                </div>
+                <div class="toolbar-divider"></div>
+
+                <!-- File operations -->
+                <div class="toolbar-group">
+                    <button class="action-btn" id="btn-save" title="Save Project (Ctrl+S)">
+                        <i class="fas fa-save"></i>
+                    </button>
+                    <button class="action-btn" id="btn-load" title="Open Project (Ctrl+O)">
+                        <i class="fas fa-folder-open"></i>
+                    </button>
+                    <div class="dropdown">
+                        <button class="action-btn" id="btn-export" title="Export">
+                            <i class="fas fa-download"></i>
+                            <i class="fas fa-caret-down" style="font-size:10px;margin-left:2px"></i>
+                        </button>
+                        <div class="dropdown-menu" id="export-menu">
+                            <button data-export="png"><i class="fas fa-image"></i> Export PNG</button>
+                            <button data-export="svg"><i class="fas fa-code"></i> Export SVG</button>
+                            <div class="context-divider"></div>
+                            <button data-export="specs"><i class="fas fa-file-alt"></i> Specifications (.txt)</button>
+                            <button data-export="specs-pdf"><i class="fas fa-file-pdf"></i> Specifications (.pdf)</button>
+                        </div>
+                    </div>
+                </div>
+                <div class="toolbar-divider"></div>
+
+                <!-- Specifications page -->
+                <button class="action-btn spec-toolbar-btn" id="btn-specs" title="Specifications">
+                    <i class="fas fa-clipboard-list"></i>
+                    <span class="tool-tip">Specs</span>
+                    <span class="spec-badge-dot" id="spec-badge-dot"></span>
+                </button>
+                <div class="toolbar-divider"></div>
+
+                <!-- Theme toggle -->
+                <button class="action-btn" id="btn-theme" title="Toggle Dark Mode (D)">
+                    <i class="fas fa-moon"></i>
+                </button>
+            </div>
+        </header>
+
+        <!-- ─── WORKSPACE ─── -->
+        <div class="workspace">
+            <!-- Canvas -->
+            <div class="canvas-container" id="canvas-container">
+                <svg id="canvas" xmlns="http://www.w3.org/2000/svg">
+                    <defs>
+                        <pattern id="grid-small" width="20" height="20" patternUnits="userSpaceOnUse">
+                            <path d="M 20 0 L 0 0 0 20" fill="none" stroke-width="0.5"/>
+                        </pattern>
+                        <pattern id="grid-large" width="100" height="100" patternUnits="userSpaceOnUse">
+                            <rect width="100" height="100" fill="url(#grid-small)"/>
+                            <path d="M 100 0 L 0 0 0 100" fill="none" stroke-width="1"/>
+                        </pattern>
+                    </defs>
+                    <g id="canvas-transform">
+                        <rect id="grid-rect" x="-10000" y="-10000" width="20000" height="20000" fill="url(#grid-large)"/>
+                        <g id="boundaries-layer"></g>
+                        <g id="connections-layer"></g>
+                        <g id="elements-layer"></g>
+                        <g id="guides-layer"></g>
+                    </g>
+                    <!-- Rubber band selection -->
+                    <rect id="selection-rect" class="selection-rect" x="0" y="0" width="0" height="0" style="display:none"/>
+                    <!-- Connection preview line -->
+                    <line id="connection-preview" class="connection-preview" style="display:none"/>
+                </svg>
+
+                <!-- Connection hint banner -->
+                <div class="connection-hint" id="connection-hint">
+                    <i class="fas fa-info-circle"></i>
+                    Click on target element to complete connection &mdash; <kbd>Esc</kbd> to cancel
+                </div>
+
+                <!-- Canvas empty state -->
+                <div class="canvas-empty" id="canvas-empty">
+                    <div class="empty-icon"><i class="fas fa-project-diagram"></i></div>
+                    <h2>Start building your diagram</h2>
+                    <p>Select a tool from the toolbar, then click on the canvas to place elements.</p>
+                    <div class="shortcut-hints">
+                        <span><kbd>A</kbd> Actor</span>
+                        <span><kbd>U</kbd> Use Case</span>
+                        <span><kbd>B</kbd> Boundary</span>
+                        <span><kbd>L</kbd> Association</span>
+                        <span><kbd>I</kbd> Include</span>
+                        <span><kbd>E</kbd> Extend</span>
+                        <span><kbd>R</kbd> Inherit</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Properties panel (right) -->
+            <aside class="properties-panel collapsed" id="properties-panel">
+                <div class="panel-toggle" id="panel-toggle" title="Toggle Panel">
+                    <i class="fas fa-chevron-left"></i>
+                </div>
+                <div class="panel-inner">
+                    <div class="panel-header">
+                        <h3 id="panel-title">Properties</h3>
+                    </div>
+                    <div class="panel-content" id="panel-content">
+                        <div class="panel-empty">
+                            <i class="fas fa-mouse-pointer"></i>
+                            <p>Select an element to<br>edit its properties</p>
+                        </div>
+                    </div>
+                </div>
+            </aside>
+        </div>
+
+        <!-- ─── STATUS BAR ─── -->
+        <footer class="status-bar">
+            <div class="status-left">
+                <span id="status-text">Ready</span>
+            </div>
+            <div class="status-right">
+                <span id="status-coords"></span>
+                <span class="status-divider">|</span>
+                <span id="element-count">0 elements</span>
+                <span class="status-divider">|</span>
+                <span id="connection-count">0 connections</span>
+            </div>
+        </footer>
+    </div>
+
+    <!-- Hidden file input -->
+    <input type="file" id="file-input" accept=".json" style="display:none">
+
+    <!-- Inline text editor overlay -->
+    <textarea id="inline-editor" class="inline-editor" rows="1" spellcheck="false"></textarea>
+
+    <!-- Context menu -->
+    <div class="context-menu" id="context-menu" style="display:none">
+        <button data-action="edit"><i class="fas fa-pen"></i> Edit Name</button>
+        <button data-action="edit-spec" class="ctx-usecase-only" style="display:none"><i class="fas fa-clipboard-list"></i> Edit Specification</button>
+        <button data-action="duplicate"><i class="fas fa-copy"></i> Duplicate</button>
+        <button data-action="bring-front"><i class="fas fa-layer-group"></i> Bring to Front</button>
+        <button data-action="send-back"><i class="fas fa-layer-group fa-flip-vertical"></i> Send to Back</button>
+        <div class="context-divider"></div>
+        <button data-action="delete" class="danger"><i class="fas fa-trash"></i> Delete</button>
+    </div>
+
+    <!-- Specifications Page (full-page view, hidden by default) -->
+    <div class="spec-page" id="spec-page" style="display:none">
+        <div class="spec-page-toolbar">
+            <button class="spec-page-back" id="spec-page-back">
+                <i class="fas fa-arrow-left"></i> Back to Diagram
+            </button>
+            <h1 class="spec-page-title"><i class="fas fa-clipboard-list"></i> Use Case Specifications</h1>
+            <div class="spec-page-actions">
+                <span class="spec-page-count" id="spec-page-count"></span>
+                <div class="dropdown">
+                    <button class="spec-page-export" id="spec-page-export-btn">
+                        <i class="fas fa-download"></i> Export
+                        <i class="fas fa-caret-down" style="font-size:10px;margin-left:2px"></i>
+                    </button>
+                    <div class="dropdown-menu" id="spec-export-menu">
+                        <button data-spec-export="txt"><i class="fas fa-file-alt"></i> Export as .txt</button>
+                        <button data-spec-export="pdf"><i class="fas fa-file-pdf"></i> Export as .pdf</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="spec-page-body" id="spec-page-body">
+            <!-- Use case spec cards rendered by JS -->
+        </div>
+    </div>
+
+    <!-- Specification Editor Modal -->
+    <div class="spec-modal" id="spec-modal" style="display:none">
+        <div class="spec-modal-dialog">
+            <div class="spec-modal-header">
+                <h2 id="spec-modal-title">Use Case Specification</h2>
+                <button class="spec-modal-close" id="spec-modal-close" title="Close">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+            <div class="spec-modal-body">
+                <div class="spec-modal-field">
+                    <label for="spec-usecase">Use case</label>
+                    <input type="text" id="spec-usecase" readonly>
+                </div>
+                <div class="spec-modal-field">
+                    <label for="spec-description">Use case description</label>
+                    <textarea id="spec-description" rows="3" placeholder="Describe the use case..."></textarea>
+                </div>
+                <div class="spec-modal-field">
+                    <label for="spec-actor">Actor</label>
+                    <input type="text" id="spec-actor" placeholder="Primary actor(s)...">
+                </div>
+                <div class="spec-modal-field">
+                    <label for="spec-precondition">Precondition</label>
+                    <textarea id="spec-precondition" rows="2" placeholder="Conditions that must be true before..."></textarea>
+                </div>
+                <div class="spec-modal-field">
+                    <label for="spec-basicflow">Basic flow, successful scenario</label>
+                    <textarea id="spec-basicflow" rows="4" placeholder="1. The actor...&#10;2. The system...&#10;3. ..."></textarea>
+                </div>
+                <div class="spec-modal-field">
+                    <label for="spec-extension">Extension, unsuccessful scenario</label>
+                    <textarea id="spec-extension" rows="3" placeholder="2a. If the system detects...&#10;2b. ..."></textarea>
+                </div>
+                <div class="spec-modal-field">
+                    <label for="spec-postcondition">Post condition</label>
+                    <textarea id="spec-postcondition" rows="2" placeholder="State after successful execution..."></textarea>
+                </div>
+                <div class="spec-modal-field">
+                    <label for="spec-specialreq">Special requirement</label>
+                    <textarea id="spec-specialreq" rows="2" placeholder="Non-functional requirements..."></textarea>
+                </div>
+            </div>
+            <div class="spec-modal-footer">
+                <button class="spec-modal-btn cancel" id="spec-cancel">Cancel</button>
+                <button class="spec-modal-btn save" id="spec-save"><i class="fas fa-check"></i> Save Specification</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Toast notifications -->
+    <div class="toast-container" id="toast-container"></div>
+
+    <script src="app.js"></script>
+</body>
+</html>
